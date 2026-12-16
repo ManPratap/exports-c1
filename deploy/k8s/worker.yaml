@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exports-worker
+  namespace: exports
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: worker}
+  template:
+    metadata:
+      labels: {app: worker}
+    spec:
+      serviceAccountName: exports-worker
+      containers:
+        - name: worker
+          image: ghcr.io/example/exports:latest
+          command: ["python", "-c", "from exports import worker, queue; worker.run(queue.client())"]
+          envFrom:
+            - configMapRef: {name: exports-config}
+          resources:
+            limits: {memory: 512Mi}
